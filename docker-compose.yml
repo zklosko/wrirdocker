@@ -42,19 +42,3 @@ services:
     depends_on:
       - icecast
     restart: always
-    
-  webdav:
-    build: webdav/.
-    ports:
-      -  target: 443
-         published: 443
-         protocol: tcp
-         mode: host
-    enviornment:
-      SERVER_NAMES: files.wrir.org
-    volumes:
-      - /wrirdocker/mounts:/var/lib/dav/data
-      - /wrirdocker/webdav/user.passwd:/user.passwd
-      - /etc/letsencrypt/live/files.wrir.org/fullchain.pem:/cert.pem
-      - /etc/letsencrypt/live/files.wrir.org/privkey.pem:/privkey.pem
-    restart: always

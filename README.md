@@ -1,6 +1,6 @@
 # WRIR Docker Stack
 
-This is the attempt to migrate WRIR backend services to containers for easier deployment and maintence.
+This is an effort to migrate WRIR backend services to containers for easier deployment and maintence.
 
 Please contact Zachary Klosko (@Zack on Slack) for access or additional information
 
@@ -27,8 +27,5 @@ Please contact Zachary Klosko (@Zack on Slack) for access or additional informat
   - Using Apache's HTTPD
   - On prem: `sudo docker run -d -v /wrirdocker/stream-recorder/scripts/publish:/srv/static/shows -v /wrirdocker/webdav/mounts/Y:/Y --publish 80:80 --restart=always --name api api`
     - Still need to mount location for logs
-- Webdav: *ready for deployment*
-  - Using isyangban's fix of Bytemark's webdav image, needs manual build
-  - Successfully accepts user.passwd file from Blackhand!
-  - On prem: `sudo docker run -v /srv:/var/lib/dav/data -v /wrirdocker/webdav/user.passwd:/user.passwd -v /etc/letsencrypt/live/files.wrir.org/fullchain.pem:/cert.pem -v /etc/letsencrypt/live/files.wrir.org/privkey.pem:/privkey.pem -e AUTH_TYPE=Basic --publish 443:443 -e SERVER_NAMES=files.wrir.org --name webdav --restart=always -d webdav`
-  - Local: `docker run -v /Volumes/files.wrir.org:/var/lib/dav/data -v /Users/zacharyklosko/Documents/GitHub/wrirdocker/webdav/user.passwd:/user.passwd -e AUTH_TYPE=Basic --publish 443:443 -e SSL_CERT=selfsigned -ti webdav`
+- Webdav:
+  - Has been moved to a proprietary server
