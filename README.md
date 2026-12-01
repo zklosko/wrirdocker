@@ -18,14 +18,8 @@ Please contact Zachary Klosko (@Zack on Slack) for access or additional informat
 
 - Icecast: *ready for deployment*
   - `docker run -d --publish 8000:8000 -e ICECAST_SOURCE_PASSWORD=wwr4trou -e ICECAST_ADMIN_PASSWORD=wwr4trou -e ICECAST_RELAY_PASSWORD=wwr4trou -e ICECAST_ADMIN_USERNAME=admin -e ICECAST_ADMIN_EMAIL=operations@wrir.org -e ICECAST_LOCATION=RVA -e ICECAST_HOSTNAME=bandito -e ICECAST_MAX_CLIENTS=50 -e ICECAST_MAX_SOURCES=2 --name icecast --restart=always infiniteproject/icecast`
-- Stream-recorder: *ready for deployment*
-  - Now based off Debian 9 (Stretch-slim)
+- Recorder: *currently in testing*
+  - Go-based program for both recording the stream and serving the recordings over a REST API to Wordpress
+    - Also serves Live Sound archives
   - Because of Docker networking, can read stream from "files.wrir.org:8000" but not "localhost:8000"
-  - On prem: `sudo docker run -d -v "/wrirdocker/stream-recorder/scripts:/scripts" --name stream-recorder -v /wrirdocker/mounts/Y:/Y -v /wrirdocker/json/htdocs:/htdocs -v /wrirdocker/mounts/Z:/Z --restart=always recorder`
-  - Test: `docker run -v /Users/zacharyklosko/Documents/GitHub/wrirdocker/stream-recorder/scripts:/scripts -v /Users/zacharyklosko/Desktop/Z:/Z recorder`
-- Json API: *ready for deployment*
-  - Using Apache's HTTPD
-  - On prem: `sudo docker run -d -v /wrirdocker/stream-recorder/scripts/publish:/srv/static/shows -v /wrirdocker/webdav/mounts/Y:/Y --publish 80:80 --restart=always --name api api`
-    - Still need to mount location for logs
-- Webdav:
-  - Has been moved to a proprietary server
+  - Test: `docker run --name recorder-test -v ./data:/app/data --restart=always recorder`
