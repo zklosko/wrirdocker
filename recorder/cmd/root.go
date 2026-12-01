@@ -30,7 +30,7 @@ var rootCmd = &cobra.Command{
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		cfg.ScheduleFile = filepath.Join(cfg.DataDir, "schedule.csv")
 		for _, d := range []string{
-			filepath.Join(cfg.DataDir, "recordings"),
+			filepath.Join(cfg.DataDir, "recording"),
 			filepath.Join(cfg.DataDir, "publish"),
 			filepath.Join(cfg.DataDir, "live"),
 			filepath.Join(cfg.DataDir, "archive"),
