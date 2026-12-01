@@ -1,17 +1,17 @@
-version: '3'
+version: "3"
 
 services:
-  api:
-    build: api/.
+  recorder:
+    build: recorder/.
     ports:
-      - target: 80
+      - target: 8080
         published: 80
         protocol: tcp
         mode: host
     volumes:
-      - /wrirdocker/stream-recorder/scripts/publish:/srv/static
+      # - /wrirdocker/stream-recorder/scripts/publish:/srv/static
     restart: always
-      
+
   icecast:
     build: icecast/.
     environment:
@@ -31,14 +31,4 @@ services:
         mode: host
     volumes:
       - /wrirdocker/icecast/logs:/var/log/icecast
-    restart: always
-    
-  stream-recorder:
-    build: stream-recorder/.
-    volumes:
-      - /wrirdocker/stream-recorder/scripts:/scripts
-      - /wrirdocker/mounts/Y:/Y
-      - /wrirdocker/mounts/Z:/Z
-    depends_on:
-      - icecast
     restart: always

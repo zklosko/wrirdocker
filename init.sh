@@ -28,16 +28,6 @@ snap install --classic certbot
 ln -s /snap/bin/certbot /usr/bin/certbot
 sudo certbot certonly --standalone
 
-# Attach network drives
-mkdir /wrirdocker/mounts/Y
-mkdir /wrirdocker/mounts/Z
-
-echo -e 'username=rfrdj\npassword=wwr4trou\ndomain=wrir.local' > /.smbcredentials
-echo "//192.168.200.16/shared /Y cifs credentials=/.smbcredentials,vers=1.0,iocharset=utf8,gid=1000,uid=1000,file_mode=0777,dir_mode=0777 0 0 " >> /etc/fstab
-echo "//192.168.200.23/z /Z cifs credentials=/.smbcredentials,vers=1.0,iocharset=utf8,gid=1000,uid=1000,file_mode=0777,dir_mode=0777 0 0 " >> /etc/fstab
-
-mount -a
-
 # Compile and launch WRIR stack
 docker-compose up -d .
 
