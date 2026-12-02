@@ -3,10 +3,7 @@ package cmd
 import (
 	"fmt"
 	"net/http"
-	"os"
-	"os/signal"
 	"strings"
-	"syscall"
 	"time"
 
 	"wrir-recorder/internal/api"
@@ -31,6 +28,12 @@ var runCmd = &cobra.Command{
 			return err
 		}
 
+		// IMMEDIATE scans at startup
+		if err := store.RescanLive(); err != nil {
+			fmt.Printf("[init] live scan failed: %v\n", err)
+		}
+		store.RescanPublish()
+
 		if _, err := schedule.FetchAndParse(cfg.ScheduleURL, cfg.ScheduleFile); err != nil {
 			fmt.Printf("[init] schedule fetch failed (will retry): %v\n", err)
 		}
@@ -51,26 +54,26 @@ var runCmd = &cobra.Command{
 			}
 		}()
 
+		// LIVE SCAN BACKGROUND JOB
+		if cfg.LiveScanInterval > 0 {
+			go func() {
+				fmt.Printf("[live-scan] background ticker every %s\n", cfg.LiveScanInterval)
+				t := time.NewTicker(cfg.LiveScanInterval)
+				defer t.Stop()
+				for range t.C {
+					if err := store.RescanLive(); err != nil {
+						fmt.Printf("[live-scan] error: %v\n", err)
+					}
+				}
+			}()
+		}
+
 		if cfg.Quiet {
 			go runQuietPrinter(mgr, loc)
 		}
 
 		srv := api.NewServer(store)
 		fmt.Printf("[api] listening on %s\n", cfg.Bind)
-
-		// Graceful-ish shutdown so the quiet printer can emit a final newline
-		done := make(chan struct{})
-		go func() {
-			sig := make(chan os.Signal, 1)
-			signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
-			<-sig
-			close(done)
-			if cfg.Quiet {
-				fmt.Println()
-			}
-			os.Exit(0)
-		}()
-
 		return http.ListenAndServe(cfg.Bind, srv.Routes())
 	},
 }

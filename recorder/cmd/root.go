@@ -3,25 +3,28 @@ package cmd
 import (
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/spf13/cobra"
 )
 
 var cfg = struct {
-	DataDir      string
-	StreamURL    string
-	ScheduleURL  string
-	ScheduleFile string
-	Bind         string
-	TZ           string
-	ArchiveDays  int
-	Quiet        bool
+	DataDir          string
+	StreamURL        string
+	ScheduleURL      string
+	ScheduleFile     string
+	Bind             string
+	TZ               string
+	ArchiveDays      int
+	LiveScanInterval time.Duration
+	Quiet            bool
 }{
-	StreamURL:   "http://files.wrir.org:8000/wrir",
-	ScheduleURL: "https://www.wrir.org/generate-schedule-csv",
-	Bind:        ":8080",
-	TZ:          "America/New_York",
-	ArchiveDays: 90,
+	StreamURL:        "http://files.wrir.org:8000/wrir",
+	ScheduleURL:      "https://www.wrir.org/generate-schedule-csv",
+	Bind:             ":8080",
+	TZ:               "America/New_York",
+	ArchiveDays:      90,
+	LiveScanInterval: time.Hour,
 }
 
 var rootCmd = &cobra.Command{
@@ -51,6 +54,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&cfg.TZ, "tz", cfg.TZ, "Local timezone")
 	rootCmd.PersistentFlags().IntVar(&cfg.ArchiveDays, "archive-days", cfg.ArchiveDays, "Days to keep published shows")
 	rootCmd.PersistentFlags().BoolVarP(&cfg.Quiet, "quiet", "q", false, "Suppress routine output, show compact status instead")
+	rootCmd.PersistentFlags().DurationVar(&cfg.LiveScanInterval, "live-scan-interval", cfg.LiveScanInterval, "How often to rescan the live/ directory (0 = disabled)")
 }
 
 func Execute() error {
