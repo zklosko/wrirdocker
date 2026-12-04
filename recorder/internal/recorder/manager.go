@@ -144,6 +144,9 @@ func (m *Manager) recordShow(exp schedule.ExpectedShow, duration time.Duration) 
 
 	args := []string{
 		"-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+		"-reconnect", "1",
+		"-reconnect_streamed", "1",
+		"-reconnect_delay_max", "30",
 		"-vn",
 		"-i", m.streamURL,
 		"-c:a", "copy",
