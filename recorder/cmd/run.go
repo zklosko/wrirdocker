@@ -38,9 +38,17 @@ var runCmd = &cobra.Command{
 			fmt.Printf("[init] schedule fetch failed (will retry): %v\n", err)
 		}
 
+		level := 1
+		switch {
+		case cfg.Quiet:
+			level = 0
+		case cfg.Verbose:
+			level = 2
+		}
+
 		mgr := recorder.NewManager(
 			cfg.DataDir, cfg.StreamURL, cfg.ScheduleURL, cfg.ScheduleFile,
-			cfg.TZ, store, cfg.Quiet,
+			cfg.TZ, store, level,
 		)
 		mgr.Start()
 		defer mgr.Stop()

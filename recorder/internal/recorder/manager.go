@@ -21,7 +21,7 @@ type Manager struct {
 	scheduleFile string
 	tz           string
 	store        *storage.FS
-	quiet        bool
+	level        int
 
 	mu       sync.Mutex
 	active   map[string]*activeRec // datestamp -> in-flight recording
@@ -41,11 +41,11 @@ type StatusInfo struct {
 	Recording bool
 }
 
-func NewManager(dataDir, streamURL, scheduleURL, scheduleFile, tz string, store *storage.FS, quiet bool) *Manager {
+func NewManager(dataDir, streamURL, scheduleURL, scheduleFile, tz string, store *storage.FS, level int) *Manager {
 	return &Manager{
 		dataDir: dataDir, streamURL: streamURL,
 		scheduleURL: scheduleURL, scheduleFile: scheduleFile,
-		tz: tz, store: store, quiet: quiet,
+		tz: tz, store: store, level: level,
 		active: make(map[string]*activeRec),
 	}
 }
@@ -81,7 +81,7 @@ func (m *Manager) tick() {
 	now := time.Now().In(loc)
 
 	slots, err := schedule.FetchAndParse(m.scheduleURL, m.scheduleFile)
-	if err != nil {
+	if err != nil && m.level >= 2 {
 		fmt.Printf("[manager] schedule unavailable: %v\n", err)
 		return
 	}
@@ -89,6 +89,11 @@ func (m *Manager) tick() {
 	exp := m.expectedNow(slots, now)
 	if exp == nil {
 		// Nothing on air; any active show will finish naturally via -t
+		return
+	}
+
+	// Don't record shows marked as "other"
+	if exp.Slot.Category == "other" {
 		return
 	}
 
@@ -153,14 +158,14 @@ func (m *Manager) recordShow(exp schedule.ExpectedShow, duration time.Duration) 
 		absPath,
 	}
 
-	if m.quiet {
-		args = append([]string{"-nostats"}, args...) // prepend to suppress progress spam
+	if m.level == 0 {
+		args = append([]string{"-nostats"}, args...)
 	}
 
 	loc, _ := time.LoadLocation(m.tz)
 	for {
 		cmd := exec.Command("ffmpeg", args...)
-		if m.quiet {
+		if m.level == 0 {
 			cmd.Stdout = io.Discard
 			cmd.Stderr = io.Discard
 		} else {

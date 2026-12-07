@@ -3,7 +3,7 @@ package recorder
 import "fmt"
 
 func (m *Manager) logf(format string, v ...any) {
-	if !m.quiet {
+	if m.level >= 2 {
 		fmt.Printf(format, v...)
 	}
 }

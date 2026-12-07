@@ -18,6 +18,7 @@ var cfg = struct {
 	ArchiveDays      int
 	LiveScanInterval time.Duration
 	Quiet            bool
+	Verbose          bool
 }{
 	StreamURL:        "http://files.wrir.org:8000/wrir",
 	ScheduleURL:      "https://www.wrir.org/generate-schedule-csv",
@@ -53,7 +54,8 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&cfg.Bind, "bind", cfg.Bind, "API listen address")
 	rootCmd.PersistentFlags().StringVar(&cfg.TZ, "tz", cfg.TZ, "Local timezone")
 	rootCmd.PersistentFlags().IntVar(&cfg.ArchiveDays, "archive-days", cfg.ArchiveDays, "Days to keep published shows")
-	rootCmd.PersistentFlags().BoolVarP(&cfg.Quiet, "quiet", "q", false, "Suppress routine output, show compact status instead")
+	rootCmd.PersistentFlags().BoolVarP(&cfg.Quiet, "quiet", "q", false, "Suppress output, only showing errors")
+	rootCmd.PersistentFlags().BoolVarP(&cfg.Verbose, "verbose", "v", false, "show verbose output")
 	rootCmd.PersistentFlags().DurationVar(&cfg.LiveScanInterval, "live-scan-interval", cfg.LiveScanInterval, "How often to rescan the live/ directory (0 = disabled)")
 }
 
