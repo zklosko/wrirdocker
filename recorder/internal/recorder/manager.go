@@ -134,8 +134,7 @@ func (m *Manager) recordShow(exp schedule.ExpectedShow, duration time.Duration) 
 	ds := exp.Datestamp
 	slug := sanitize(exp.Slot.Slug)
 
-	recDir := filepath.Join(m.dataDir, "recording",
-		exp.Start.Format("2006"), exp.Start.Format("01"), exp.Start.Format("02"))
+	recDir := filepath.Join(m.dataDir, "recording")
 	_ = os.MkdirAll(recDir, 0755)
 	recPath := filepath.Join(recDir, fmt.Sprintf("%s-%s.mp3", ds, slug))
 
